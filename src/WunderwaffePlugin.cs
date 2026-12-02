@@ -8,7 +8,7 @@ namespace Wunderwaffe
     /// Client side of the Wunderwaffe DG-2. Pack-a-Punch support is optional (soft dependency): nothing here touches
     /// PaP unless it's installed.
     /// </summary>
-    [BepInPlugin(PluginGuid, "Kenner-Wunderwaffe", "1.0.0")] // Forge rule: "Username-ModName"
+    [BepInPlugin(PluginGuid, "Kenner-Wunderwaffe", "1.0.1")] // Forge rule: "Username-ModName"
     [BepInDependency("com.kennerz.paphideoutmodule", BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(WunderwaffeDraw.HideoutUncensoredGuid, "1.3.0")] // hard: the wall buy hands you the gun through it
     public class WunderwaffePlugin : BaseUnityPlugin

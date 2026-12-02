@@ -2,7 +2,7 @@
 
 The **Wunderwaffe DG-2** from classic zombies, in SPT. The HD model with its own first-person animations and sounds, firing chain lightning that jumps from enemy to enemy, with a chalk wall buy in your hideout to get it. Pack-a-Punch it into **The Wunderwaffe DG-3 JZ**.
 
-Version 1.0.0, for **SPT 4.1.6**. Made by **Kenner**.
+Version 1.0.1, for **SPT 4.1.6**. Made by **Kenner**.
 
 **Dr K's SPZombies:** with Kenner's zombies mode installed, the Wunderwaffe is one of the wonder weapons the host can pick for the mystery box, and zombies it hits are electrocuted before they drop. On its own it works in normal play exactly as described here.
 
@@ -85,4 +85,5 @@ Delete `BepInEx\plugins\Wunderwaffe\` and `SPT_Runtime\user\mods\Wunderwaffe\`. 
 
 ## Changelog
 
+- **1.0.1:** a teammate's Wunderwaffe goes dark for its reload in co-op too; the wall buy prompt aims right with render scaling; it shows properly in Dr K's SPZombies' menus, with its idle lightning.
 - **1.0.0:** first release.

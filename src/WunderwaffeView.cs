@@ -419,9 +419,35 @@ namespace Wunderwaffe
             return light;
         }
 
+
+        // ---------- A preview (another mod's: SPZombies' weapon mastery viewer, user 2026-11-26) ----------
+        // A copy of the model with no game parts on it: the item and its look are given, not read from the game
+
+        internal Weapon PreviewWeapon;
+        internal bool PreviewUpgraded;
+
+        /// <summary>
+        /// Puts this gun's view on a display copy of its model (no WeaponPrefab, nothing in anyone's hands), showing
+        /// <paramref name="item"/> as plain or Pack-a-Punched: its glow and idle effects, full of charge.
+        /// </summary>
+        public static void Preview(GameObject model, Item item, bool upgraded)
+        {
+            if (model == null)
+                return;
+            Animator animator = model.GetComponentInChildren<Animator>(true);
+            GameObject host = animator != null ? animator.gameObject : model;
+            WunderwaffeView view = host.GetComponent<WunderwaffeView>() ?? host.AddComponent<WunderwaffeView>();
+            view.PreviewWeapon = item as Weapon;
+            view.PreviewUpgraded = upgraded;
+        }
+
+        private bool Infused(Weapon w) => PreviewWeapon != null ? PreviewUpgraded : WunderwaffePaP.IsInfused(w);
+
         /// <summary>The gun this model shows: the container's weapon data, else the local player's held Wunderwaffe.</summary>
         public Weapon ShownWeapon()
         {
+            if (PreviewWeapon != null)
+                return PreviewWeapon;
             Weapon w = Prefab != null ? WeaponData(Prefab) : null;
             if (w != null && WunderwaffeIds.Is(w))
                 return w;
@@ -431,8 +457,11 @@ namespace Wunderwaffe
         }
 
         /// <summary>Charges left: the battery's plus the chambered one.</summary>
-        private static int Charges(Weapon gun)
+        private int Charges(Weapon gun)
         {
+            // A preview is shown full (two shots a bulb when Pack-a-Punched)
+            if (PreviewWeapon != null)
+                return PreviewUpgraded ? 6 : 3;
             if (gun == null)
                 return 3;
             int chambered = gun.Chambers?.Count(c => c.ContainedItem != null) ?? 0;
@@ -445,16 +474,27 @@ namespace Wunderwaffe
             return me?.HandsController is Player.FirearmController fc && fc._weaponPrefab != null && fc._weaponPrefab == Prefab ? fc : null;
         }
 
+        // Whoever holds this model: you, or a teammate (their copy here). A teammate's gun never went dark for its reload,
+        // the bulbs only followed your own hands (user, 2026-11-29, co-op)
+        private Player.FirearmController OwnerHands()
+        {
+            Player.FirearmController mine = MyHands();
+            if (mine != null || Prefab == null)
+                return mine;
+            Player owner = Prefab.GetComponentInParent<Player>();
+            return owner != null && !owner.IsYourPlayer && owner.HandsController is Player.FirearmController fc && fc._weaponPrefab == Prefab ? fc : null;
+        }
+
         private void Update()
         {
             if (Time.unscaledTime >= _nextCheck)
             {
                 _nextCheck = Time.unscaledTime + 0.05f;
                 Weapon gun = ShownWeapon();
-                _infused = WunderwaffePaP.IsInfused(gun);
+                _infused = Infused(gun);
                 if (_shownInfused != _infused)
                     Refresh();
-                Player.FirearmController hands = MyHands();
+                Player.FirearmController hands = OwnerHands();
                 TrackDraw(hands != null);
                 bool reloading = hands != null && WunderwaffeRounds.Reloading(hands);
                 if (reloading && !_reloading)
@@ -500,7 +540,8 @@ namespace Wunderwaffe
             {
                 _nextArc = Time.time + Random.Range(ArcMin, ArcMax);
                 Weapon gun = ShownWeapon();
-                if (MyHands() != null && !_reloading && Charges(gun) > 0)
+                // A preview's lightning too (user, 2026-11-26: "it should also do its idle lightning thing")
+                if ((MyHands() != null || PreviewWeapon != null) && !_reloading && Charges(gun) > 0)
                     WunderwaffeArcs.Crawl(_coilStart, _coilEnd, _infused);
             }
         }
@@ -600,7 +641,7 @@ namespace Wunderwaffe
         public void Refresh()
         {
             Weapon weapon = ShownWeapon();
-            bool infused = WunderwaffePaP.IsInfused(weapon);
+            bool infused = Infused(weapon);
             _shownInfused = infused;
             _infused = infused;
             foreach (var (renderer, index, plain, upgraded) in _slots)
